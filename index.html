@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flash reading</title>
-<meta name="claude:search" content="英文とWPMを指定して1語ずつ高速表示する速読練習ページ。東大の要約問題レベルの英文プリセットが20本あり、読んでいる語がマーカーで示される。RSVP形式のスピードリーディング。">
+<meta name="claude:search" content="Flash reading。英文とWPMを指定して1語ずつ高速表示する速読練習ページ。東大の要約問題レベルの英文プリセット20本、読んでいる語のマーカー表示、句読点と段落で少し間を置く。RSVP形式のスピードリーディング。">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef1f5;--surface:#fff;--ink:#14213d;--muted:#5b667a;--line:#cbd2dd;--pivot:#d6336c;--mark:#ffe27a;
@@ -12,38 +12,50 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--surface:#1a2029;--ink:#e8ecf3;--muted:#94a0b4;--line:#2b3441;--pivot:#ff6b9a;--mark:#8a6d00}}
 :root[data-theme="dark"]{--bg:#11151c;--surface:#1a2029;--ink:#e8ecf3;--muted:#94a0b4;--line:#2b3441;--pivot:#ff6b9a;--mark:#8a6d00}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
 main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
-.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;height:min(30vh,240px);min-height:150px;display:flex;align-items:center;position:relative}
+h1{font-size:1.3rem;margin:0 0 12px}
+#stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;height:min(30vh,240px);min-height:150px;position:relative;overflow:hidden}
 .tick{position:absolute;left:50%;width:2px;height:20px;background:var(--line);transform:translateX(-50%)}
 .t{top:14%}.b{bottom:14%}
-#view{display:grid;grid-template-columns:1fr auto 1fr;width:100%;font-size:clamp(2.2rem,9vw,4.5rem);font-weight:700;white-space:pre;align-items:baseline}
-#view .l{text-align:right}#view .p{color:var(--pivot)}
+#tape{position:absolute;left:0;top:50%;white-space:pre;font-weight:700;font-size:clamp(2.2rem,9vw,4.5rem);line-height:1.2;will-change:transform;opacity:0}
+#stage.ctx #tape{font-size:clamp(1.5rem,5.5vw,2.8rem)}
+.w{margin-right:.5em;opacity:0}
+#stage.ctx .w{opacity:.3}
+.w.cur{opacity:1}
+.w .p{color:var(--pivot)}
+#view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(2.2rem,9vw,4.5rem);font-weight:700}
+#view.msg{color:var(--muted);opacity:.5}
+#view.num{color:var(--pivot)}
 .bar{height:5px;background:var(--line);border-radius:3px;margin:10px 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--pivot)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:44px;min-width:44px;padding:6px 12px}
 button{cursor:pointer}
-button.on{border-color:var(--pivot);box-shadow:inset 0 0 0 1px var(--pivot)}
 #play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:72px}
 input[type=number]{width:96px}
 .rng{flex:1;min-width:120px;accent-color:var(--pivot)}
 .row span{color:var(--muted)}
 select{margin-left:auto}
-#view.msg,#view.num{display:block;text-align:center}
-#view.msg{color:var(--muted);opacity:.5}
-#view.num{color:var(--pivot)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pivot);outline-offset:2px}
-#pane{max-height:30vh;overflow-y:auto;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.9;font-size:1.05rem}
+details{margin:6px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+.opts{display:grid;gap:2px;padding:0 0 8px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:40px}
+.opts input{width:20px;height:20px;accent-color:var(--pivot)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--pivot);outline-offset:2px}
+#pane{max-height:30vh;overflow-y:auto;position:relative;padding:4px 2px;line-height:1.9;font-size:1.05rem}
 #pane span{cursor:pointer;border-radius:3px}
 #pane span.cur{background:var(--mark);box-shadow:0 0 0 2px var(--mark)}
-textarea{display:block;width:100%;min-height:140px;margin-top:10px;font:inherit;line-height:1.7;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.lab{display:block;margin:18px 0 6px;font-weight:700}
+textarea{display:block;width:100%;min-height:160px;font:inherit;line-height:1.7;padding:12px;border-radius:10px;border:2px solid var(--muted);background:var(--surface);color:var(--ink);resize:vertical;cursor:text}
+textarea::placeholder{color:var(--muted);opacity:.8}
+textarea:focus{border-color:var(--pivot)}
 </style>
 </head>
 <body>
 <main>
-Flash reading
-<div class="stage"><span class="tick t"></span><span class="tick b"></span><div id="view"></div></div>
+<h1>Flash reading</h1>
+<div id="stage"><span class="tick t"></span><span class="tick b"></span><div id="tape"></div><div id="view"></div></div>
 <div class="bar"><i id="fill"></i></div>
 <div class="row">
   <button id="play" aria-label="play">▶</button>
@@ -53,21 +65,36 @@ Flash reading
   <select id="presets" aria-label="preset"></select>
 </div>
 <div id="pane"></div>
-<textarea id="txt" spellcheck="false" aria-label="text"></textarea>
+<label class="lab" for="txt">✎ 英文を入力・貼り付け</label>
+<textarea id="txt" spellcheck="false" placeholder="ここに英文を入力または貼り付け"></textarea>
 </main>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 var P=["Does the language we speak shape the way we think? For much of the twentieth century, linguists dismissed this idea, insisting that thought is universal and that languages are merely different labels attached to the same underlying concepts. More recent research, however, has complicated that view. Speakers of languages that use compass directions rather than words such as “left” and “right” tend to keep track of their orientation with remarkable accuracy, even in unfamiliar places. Similarly, speakers of languages that mark grammatical gender on nouns sometimes describe the same object with different adjectives, depending on whether the word is masculine or feminine. These findings do not prove that language determines thought; the effects are usually small and appear only in specific tasks. Nevertheless, they suggest that habitual ways of speaking can direct attention toward certain aspects of experience and away from others. The relationship, then, is probably not a one-way street. Culture, environment, and daily practice influence language, and language in turn nudges how people notice and remember the world. What is at stake is not whether we can think beyond our native tongue, which we plainly can, but how much effort it takes to do so, and which distinctions come to us effortlessly.", "Every wave of automation has provoked fears that machines will leave human workers without jobs. History has largely refuted the most dramatic versions of this fear: although mechanization eliminated many occupations, it also created new ones that earlier generations could hardly have imagined. Economists therefore tend to argue that technology changes the composition of work rather than its total quantity. Yet this reassuring story contains an uncomfortable detail. The transition between old and new jobs is rarely smooth, and the people who lose work are often not the ones who gain it. A factory worker in his fifties does not easily become a software engineer, however many new positions the industry creates. Moreover, recent technologies differ from earlier ones in that they can perform cognitive tasks once thought to be uniquely human, such as writing, translating, and diagnosing. If so, the workers most exposed may no longer be those with the least education. Some observers conclude that societies must invest far more in retraining and income support, while others warn that such programs have a poor record. Both sides agree on one point: the question is less whether work will survive than who will bear the cost of change, and how fairly that cost will be shared.", "Cities are usually portrayed as the opposite of nature, places where concrete replaces habitat and wildlife retreats. Ecologists, however, have begun to challenge this simple picture. Surveys in several major cities have found that parks, gardens, and even railway embankments support a surprising variety of insects, birds, and plants, sometimes exceeding that of the intensively farmed countryside around them. This does not mean that urban life is good for biodiversity in general. The species that thrive in cities tend to be adaptable generalists, such as pigeons, foxes, and certain weeds, while specialists that need undisturbed habitats continue to decline. Thus a city may appear rich in life while quietly losing the very species that conservation aims to protect. Nevertheless, urban green spaces matter for another reason. Because most people now live in cities, daily contact with nature in a neighborhood park may be the only contact they have, and experience of this kind shapes whether they care about environmental protection at all. Planners therefore face a double task: designing spaces that shelter vulnerable species, and designing spaces that people actually enjoy visiting. The two goals can conflict, but they need not, if residents are treated as partners rather than obstacles.", "Science is often described as self-correcting, a process in which mistaken claims are eventually exposed and discarded. In recent years, however, this reputation has been shaken by what is called the replication crisis. When researchers in psychology and medicine attempted to repeat well-known experiments, a large proportion produced weaker results than the originals, or none at all. Several causes have been identified. Journals prefer striking, positive findings, so studies that find nothing tend to remain unpublished. Researchers, under pressure to publish, may unconsciously analyze their data in ways that favor an attractive conclusion. Small samples further increase the chance that a result is a mere coincidence. Some critics conclude that much of the published literature cannot be trusted. Others reply that the discovery of these problems is itself evidence that science works, since it was scientists who noticed and measured them. Reforms are now under way, including the public registration of research plans before data are collected and the sharing of data for independent checking. Whether these measures will restore confidence depends on whether institutions reward careful, modest work as generously as they reward spectacular claims, and that is as much a matter of culture as of method.", "Many of the world’s great museums hold objects that were taken from other countries during periods of colonial rule. In recent decades, governments and communities in the places of origin have demanded their return, arguing that such objects are part of their identity and were acquired unjustly. Museums have often resisted. They point out that their collections allow millions of visitors to encounter cultures from every continent, and that they possess the resources to preserve fragile objects safely. Some add that returning one object would set a precedent that could empty their galleries. Yet this defense has weakened as more institutions have acknowledged the circumstances in which certain items were obtained, and as former colonies have built museums capable of caring for them. Compromises are emerging, such as long-term loans, shared exhibitions, and the digital reproduction of objects that remain abroad. These arrangements avoid a stark choice between keeping and returning, but they do not settle the underlying question of who has the right to decide what happens to cultural heritage. That question is moral as well as legal, and it asks whether the value of an object lies chiefly in being widely seen, or in belonging to the people whose history it records.", "Humans have always forgotten, and for most of history forgetting was a nuisance to be overcome with notebooks, calendars, and libraries. Digital technology has reversed the problem. Photographs, messages, and search histories now accumulate without effort, and deleting them requires deliberate action. Some argue that perfect recall is a gift: it preserves family memories, protects against false accusations, and lets historians reconstruct ordinary lives. Others point out that forgetting performs a useful function. It allows people to move on from embarrassing episodes, to forgive, and to change without being permanently defined by their past. A teenager’s foolish post can follow her into adulthood in a way that a spoken remark never would. Legal systems have begun to respond, with some granting individuals a right to ask that outdated information be removed from search results. Yet such rules raise their own difficulty, since one person’s right to be forgotten may collide with another’s right to know. The real issue may be less technical than social: whether communities are willing to let old information lose its power over a person.", "Why do people help strangers who can never repay them? Classical economics assumed that individuals pursue their own interests, so generosity toward anonymous others appeared to be an anomaly. Evolutionary biologists offered one explanation: helping relatives spreads shared genes, and helping others who may help in return pays off over time. But experiments show that people also give when no return is possible and no one is watching. Psychologists suggest that such behavior may reflect an emotional reward, a warm feeling that accompanies generosity. This explanation, however, risks being circular, since it defines the act as selfish merely because it feels good. Philosophers have objected that a motive does not become self-interested simply because the actor enjoys acting on it. A parent who is glad to feed a child is not thereby indifferent to the child. Perhaps the better question is not whether altruism is truly selfless but how societies can encourage it. Evidence suggests that trust, visible fairness, and small acts of cooperation build habits that sustain larger generosity.", "Translators often complain that certain words cannot be rendered into another language. Such words, which describe feelings or situations that a language names with unusual precision, have become popular topics in magazines and on the internet. The enthusiasm is understandable, but it can mislead. To say that a word has no equivalent does not mean that speakers of other languages cannot understand the idea; it usually means only that they must use a phrase rather than a single term. Indeed, the fact that the concept can be explained at all shows that it is not locked inside one culture. What really resists translation is subtler: tone, rhythm, humor, and the associations a word carries for those who grew up with it. A poem’s sound, for example, is part of its meaning, and no explanation can reproduce it. Good translators therefore do not search for perfect equivalents; they decide what to preserve and what to sacrifice. Translation is thus never a mechanical substitution but a series of judgments.", "Clocks give us the impression that time is uniform, yet our experience of it is anything but. An hour spent waiting at a station seems endless, while an hour with friends vanishes. Psychologists explain that the brain does not measure time directly; it estimates duration from the amount of new information it processes. Novel experiences leave dense memories, which later make the period seem long, whereas routine leaves few traces and is remembered as brief. This may explain why years appear to pass more quickly as people grow older: with fewer new experiences, each year contributes less to memory. Mechanical timekeeping also changed social life. Before railways required common schedules, towns kept their own local time, and few people needed to know the minute. Standardized time made large-scale cooperation possible, but it also taught people to treat time as a resource to be saved or wasted. Some critics argue that this habit produces constant anxiety about efficiency. Others reply that without shared schedules, modern cities and hospitals could not function.", "Standardized examinations are defended as the fairest way to select students. Everyone answers the same questions under the same conditions, and results are scored without regard to family background or personal connections. Critics respond that this fairness is partly an illusion. Students from wealthier families can afford extra tutoring, so differences in scores may reflect differences in resources as much as in ability. Furthermore, because examinations can measure only a limited range of skills, schools tend to teach what is tested and neglect what is not, such as curiosity, cooperation, and the ability to ask good questions. Defenders reply that alternatives, such as interviews or recommendation letters, are even more open to bias, and that a flawed but transparent measure is preferable to a hidden one. Recent reforms attempt a compromise, combining test results with essays, project work, and consideration of the circumstances in which a student has studied. Whether such combinations improve fairness remains uncertain, since each additional criterion also adds room for subjective judgment.", "Social media platforms offer a seemingly endless supply of content, but human attention is limited. As a result, the services compete less to inform users than to hold them, and design features such as automatic playback and constant notifications are tuned to keep people scrolling. Many users report feeling that they spend more time online than they intend. Some researchers link heavy use to anxiety and poor sleep, particularly among teenagers, and call for regulation. Others caution that the evidence is mixed: large studies often find only small associations, and it is difficult to tell whether social media causes distress or whether distressed people simply use it more. Moreover, for isolated individuals, online communities can provide support that is unavailable nearby. It would therefore be unwise to describe the technology as simply harmful or simply beneficial. What deserves scrutiny is the business model that rewards engagement above all else. If platforms earned more from users’ satisfaction than from their time, their designs might change.", "For centuries, philosophers insisted that reason separates humans from other animals. Scientists have since shown that many species solve problems once thought beyond them. Crows fashion tools from twigs, octopuses escape from sealed jars, and chimpanzees appear to plan for future needs. Such findings have led some researchers to argue that the gap between human and animal minds is one of degree rather than kind. Skeptics warn against reading too much into behavior. An animal that performs a clever action may be following a simple rule or a learned association, and observers who feel affection for their subjects are prone to describe them in human terms. Yet the opposite error is equally real: denying abilities that animals possess because they do not resemble our own. A bat experiences the world through sound, and a dog through smell, so tests designed around human senses may underestimate them. The most reliable studies therefore design tasks suited to each species. Understanding animal minds on their own terms may also change how people think about what they owe to other creatures.", "In many wealthy countries, the proportion of elderly people is rising while the number of young workers shrinks. Governments worry about how to finance pensions and health care when fewer taxpayers support more retirees. A common response is to raise the retirement age, on the grounds that people are living longer and healthier lives. Opponents note that longevity is unequally distributed: manual workers often die younger and begin to suffer poor health earlier than office workers, so a uniform increase asks the most from those with the least time. Another proposal is to admit more immigrants of working age, but this raises political difficulties in societies wary of rapid change. Technology offers a third possibility, since robots and software may allow fewer workers to produce more. Even so, caring for the very old remains labor-intensive, and it is not obvious that machines can supply the human contact that elderly people value. No single policy is likely to be sufficient. A realistic strategy probably combines several measures.", "Discussions of climate change have traditionally focused on mitigation, meaning the reduction of greenhouse gas emissions. Adaptation, the effort to prepare for changes already under way, received far less attention, partly because some campaigners feared it would weaken the urgency of cutting emissions. That attitude has shifted as the effects of warming have become visible in floods, droughts, and heat waves. Adaptation can take modest forms, such as planting trees to cool streets, or ambitious ones, such as relocating entire villages away from rising seas. Its difficulty lies in the fact that impacts are local, while the causes are global. A wealthy city can build sea walls, but a poor coastal community may lack the means to do the same, even though it contributed little to the problem. This imbalance has made funding for vulnerable countries a central issue in international negotiations. Some economists argue that adaptation is often more cost-effective than prevention in the short term. Others reply that without mitigation, adaptation will eventually reach its limits.", "A skilled forgery can deceive experts for decades, and when it is finally exposed, the painting hangs on the wall unchanged. Yet its value collapses overnight. This puzzle suggests that people prize not only how a work looks but also its origin. Authenticity, it seems, connects us to the person who made the object and the time in which it was made. Some philosophers consider this attachment irrational: if two works are visually identical, they argue, the experience they offer should be identical too. Others respond that appreciation inevitably involves knowledge. Knowing that a painter overcame hardship or broke with convention changes what we see in the work, just as knowing that a letter was written by a loved one changes how we read it. The issue has become more urgent with the arrival of software that generates images in any style. If anyone can produce a convincing imitation in seconds, the scarcity that once gave art its market value disappears. What remains may be precisely the human story behind a work.", "In democratic societies, citizens rely on experts for knowledge they cannot verify themselves, from the safety of medicines to the stability of bridges. This reliance is reasonable, since no one can master every field. However, it depends on trust, and trust has proved fragile. When experts disagree in public, or when predictions fail, ordinary people may conclude that expertise is simply opinion supported by a title. Some commentators respond by urging the public to “trust the science,” but this slogan misleads, because science is not a fixed body of answers; it is a process in which conclusions are revised as evidence accumulates. Honest experts should therefore explain not only what they know but also how certain they are and why they might be wrong. Admitting uncertainty may seem to weaken authority, yet evidence suggests that audiences trust speakers more when they acknowledge limits. Equally, citizens have responsibilities. They can learn to distinguish consensus from controversy and to ask who benefits from a claim. A healthy relationship between experts and the public requires humility on both sides.", "Technology has transformed competitive sport. Video review corrects errors that referees could never see, and sensors measure performance with great precision. Most supporters welcome these changes because they promise fairer results. Yet they also alter the experience of the game. Waiting for a decision, in a stadium in which the crowd has fallen silent, interrupts the flow that makes sport exciting, and some fans feel that a perfectly accurate outcome is not worth the loss of spontaneity. A deeper question concerns equipment. Swimsuits that reduce drag and shoes that return energy to the runner have produced record times, prompting officials to ask when an advantage ceases to be skill and becomes machinery. Rules usually draw lines according to whether a technology is available to all competitors, but availability is itself unequal when the best products are expensive. Defenders of change note that sport has always evolved with its tools. The real task for governing bodies is to preserve the contest of human ability while accepting improvements that do not undermine it.", "Supermarkets in many countries offer strawberries in winter and mangoes all year, a convenience made possible by global transport. Advocates of local food argue that this system wastes energy and weakens regional farming, and they encourage consumers to buy what is grown nearby. The argument is appealing but incomplete. Studies show that transport accounts for only a small share of the emissions associated with most foods; production methods matter far more. A tomato grown in a heated greenhouse in a cold country may have a larger footprint than one grown outdoors in a warm country and shipped by sea. Moreover, trade allows regions to specialize in what they grow efficiently, which can lower prices and reduce the land required overall. Nevertheless, local food systems offer benefits that calculations of carbon do not capture. They keep money within a community, preserve traditional varieties, and give consumers some understanding of where meals come from. Ideally, people would ask better questions than simply how far food has travelled.", "Many people say they care deeply about privacy, yet freely share personal data in exchange for small conveniences. Researchers call this contradiction the privacy paradox. One explanation is that the costs of disclosure are invisible and delayed, whereas the benefits, such as a free service, are immediate. Another is that individuals cannot realistically read or understand the lengthy conditions they are asked to accept. Placing responsibility on the user, as many companies do, therefore seems unfair. A further difficulty is that privacy is not purely individual. When one person uploads a contact list or a genetic test result, information about relatives and friends is exposed without their consent. Some thinkers conclude that privacy should be treated like environmental protection, a shared good that requires collective rules rather than personal vigilance. Opponents fear that strict regulation will hinder innovation and limit access to useful services. The debate is made harder by the fact that the harms of data collection often appear only years later.", "Tourism brings money to places with few other sources of income, and many communities welcome it. But as the number of visitors grows, problems appear. Residents of popular cities complain that rents are rising because apartments are converted into short-term lodging, that streets are crowded, and that shops serving local needs are replaced by those serving visitors. Fragile sites suffer physical damage from the sheer number of feet. Authorities have responded by limiting entry, charging fees, or encouraging travelers to visit at quieter times and in lesser-known places. These measures can help, but they also raise questions of fairness: if prices rise, only wealthier travelers will see famous places. There is a further irony. Visitors seek authentic local life, yet their presence can transform that life into a performance staged for them. Traditions maintained for tourists may lose their meaning for those who practice them. Some communities have therefore taken control, deciding which aspects of their culture to share and which to keep private."];
-var view=$('view'),txt=$('txt'),pane=$('pane'),play=$('play');
-var words=[],spans=[],idx=0,timer=null,running=false,nextAt=0,cur=null;
+var stage=$('stage'),tape=$('tape'),view=$('view'),txt=$('txt'),pane=$('pane'),play=$('play');
+var words=[],brk=[],spans=[],tw=[],idx=0,timer=null,running=false,nextAt=0,cur=null,curW=null,last=-1;
+function on(id){return $(id).checked}
 function wpm(){var v=parseFloat($('wpm').value);return v>=30?v:190}
-function show(w){
-  var n=w.length,p=Math.min(n<=1?0:n<=5?1:n<=9?2:3,n-1);
-  view.className='';view.innerHTML='';
-  [w.slice(0,p),w.charAt(p),w.slice(p+1)].forEach(function(s,i){
-    var e=document.createElement('span');e.className=['l','p','r'][i];e.textContent=s;view.appendChild(e);
+function orp(n){return Math.min(n<=1?0:n<=5?1:n<=9?2:3,n-1)}
+function msg(t,c){tape.style.opacity=0;view.className=c;view.textContent=t}
+function el(c,t){var e=document.createElement('span');if(c)e.className=c;e.textContent=t;return e}
+function load(){
+  var t=txt.value.trim();
+  words=[];brk=[];spans=[];tw=[];cur=null;curW=null;last=-1;idx=0;
+  pane.innerHTML='';tape.innerHTML='';view.textContent='';view.className='';
+  t.split(/\n+/).forEach(function(par){
+    var ws=par.trim().split(/\s+/).filter(Boolean);
+    ws.forEach(function(w){
+      var i=words.length;words.push(w);
+      var s=el('',w);s.dataset.i=i;pane.appendChild(s);pane.appendChild(document.createTextNode(' '));spans.push(s);
+      var p=orp(w.length),e=el('w','');
+      e.appendChild(el('',w.slice(0,p)));e.appendChild(el('p',w.charAt(p)));e.appendChild(el('',w.slice(p+1)));
+      tape.appendChild(e);tw.push(e);
+    });
+    if(ws.length){brk[words.length-1]=true;pane.appendChild(document.createElement('br'))}
   });
+  pane.scrollTop=0;tape.style.opacity=0;$('fill').style.width='0';
 }
 function mark(i){
   if(cur) cur.classList.remove('cur');
@@ -77,22 +104,29 @@ function mark(i){
   var t=cur.offsetTop;
   if(t<pane.scrollTop+16||t>pane.scrollTop+pane.clientHeight-50) pane.scrollTop=Math.max(0,t-pane.clientHeight/3);
 }
-function showAt(i){show(words[i]);mark(i);$('fill').style.width=((i+1)/words.length*100)+'%'}
-function load(){
-  var t=txt.value.trim();words=t?t.split(/\s+/):[];idx=0;spans=[];pane.innerHTML='';
-  words.forEach(function(w,i){
-    var s=document.createElement('span');s.textContent=w;s.dataset.i=i;
-    pane.appendChild(s);pane.appendChild(document.createTextNode(' '));spans.push(s);
-  });
-  pane.scrollTop=0;view.innerHTML='';cur=null;$('fill').style.width='0';
+function showAt(i){
+  view.className='';view.textContent='';tape.style.opacity=1;
+  if(curW) curW.classList.remove('cur');
+  curW=tw[i];curW.classList.add('cur');
+  var pv=curW.children[1],x=stage.clientWidth/2-(pv.offsetLeft+pv.offsetWidth/2);
+  tape.style.transition='none';
+  tape.style.transform='translate('+x+'px,-50%)';
+  last=i;mark(i);
+  $('fill').style.width=((i+1)/words.length*100)+'%';
 }
-function msg(t,c){view.className=c;view.textContent=t}
-function stop(){running=false;clearTimeout(timer);play.textContent='▶'}
+function dur(i){
+  var b=60000/wpm(),w=words[i],d=b;
+  if(/[.!?…]["'”’)\]]*$/.test(w)) d+=b*.6;
+  else if(/[,;:]["'”’)\]]*$/.test(w)) d+=b*.3;
+  if(brk[i]) d+=b;
+  return d;
+}
+function stop(){running=false;clearTimeout(timer);play.textContent='▶';try{speechSynthesis.cancel()}catch(e){}}
 function tick(){
   if(!running) return;
   if(idx>=words.length){stop();msg('summarize','msg');return}
-  showAt(idx);idx++;
-  nextAt+=60000/wpm();
+  var i=idx++;showAt(i);
+  nextAt+=dur(i);
   timer=setTimeout(tick,Math.max(0,nextAt-performance.now()));
 }
 function start(){
@@ -100,7 +134,7 @@ function start(){
   if(idx>=words.length) idx=0;
   running=true;play.textContent='❚❚';
   var go=function(){if(!running) return;nextAt=performance.now();tick()};
-  if(idx===0){var n=3;msg(n,'num');(function c(){timer=setTimeout(function(){if(!running) return;n--;if(n>0){msg(n,'num');c()}else go()},1000)})()}else go();
+  if(idx===0){var n=3;msg(n,'num');(function c(){timer=setTimeout(function(){if(!running) return;n--;if(n>0){msg(n,'num');c()}else go()},600)})()}else go();
 }
 play.onclick=function(){running?stop():start()};
 $('reset').onclick=function(){stop();load()};
@@ -117,7 +151,8 @@ sel.onchange=function(){stop();txt.value=P[sel.value];load()};
 $('wpmR').oninput=function(){$('wpm').value=this.value};
 $('wpm').oninput=function(){var v=parseFloat(this.value);if(v>=60&&v<=800)$('wpmR').value=v};
 document.addEventListener('keydown',function(e){
-  if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();play.click()}
+  var t=e.target.tagName;
+  if(e.code==='Space'&&t!=='TEXTAREA'&&t!=='INPUT'&&t!=='BUTTON'&&t!=='SELECT'&&t!=='SUMMARY'){e.preventDefault();play.click()}
 });
 sel.onchange();
 })();
